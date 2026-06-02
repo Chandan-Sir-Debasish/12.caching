@@ -1,0 +1,86 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: mongo
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+
+  auth-service:
+    build: ./auth-service
+    image: js55998/auth-service:latest
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/auth
+      - JWT_SECRET=1234567890abcdef
+    depends_on:
+      - mongo
+
+  product-service:
+    build: ./product-service
+    image: js55998/product-service:latest
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/products
+    depends_on:
+      - mongo
+
+  user-service:
+    build: ./user-service
+    image: js55998/user-service:latest
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/users
+    depends_on:
+      - mongo
+
+  order-service:
+    build: ./order-service
+    image: js55998/order-service:latest
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/orders
+    depends_on:
+      - mongo
+
+  inventory-service:
+    build: ./inventory-service
+    image: js55998/inventory-service:latest
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/inventory
+    depends_on:
+      - mongo
+
+  notification-service:
+    build: ./notification-service
+    image: js55998/notification-service:latest
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/notifications
+    depends_on:
+      - mongo
+
+  payment-service:
+    build: ./payment-service
+    image: js55998/payment-service:latest
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/payments
+    depends_on:
+      - mongo
+
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    image: js55998/nginx-cache:latest
+    ports:
+      - "80:80"
+    volumes:
+      - cache-data:/tmp/cache # persistent cache across restarts
+    depends_on:
+      - auth-service
+      - product-service
+      - user-service
+      - order-service
+      - inventory-service
+      - notification-service
+      - payment-service
+
+volumes:
+  mongo-data:
+  cache-data:
